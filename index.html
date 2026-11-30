@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jedna malá radost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:ital@1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klidná, ženská, hodně vzduchu, jako lístek na lednici
+   IDEA: jedna kartička na den, kterou si odškrtnete
+   PICTURE: velký pudrový kruh s dnešní radostí a fuchsiové kruhové tlačítko
+   COLOUR and TYPE: ZKAMETA, krémová, blush, sage, rose, jedna fuchsiová; Merriweather + Helvetica
+   LAYOUT: jeden sloupec zarovnaný vlevo, nahoře datum, pod kartou pruh posledních dní */
+:root{color-scheme:light dark;
+  --surface:light-dark(#FFFDF8,#2A2A2E);--muted:light-dark(#F0F0F0,#34343a);
+  --ink:light-dark(#2A2A2E,#FFFDF8);--soft:light-dark(#5b5b60,#cfcbc4);
+  --line:#CC9898;--blush:#F4D1D3;--sage:#BFC2A3;--mocha:#9D8176;--accent:#F24182;
+  --circle:light-dark(#F4D1D3,#4a3d40);--done:light-dark(#BFC2A3,#545843);
+  --serif:Merriweather,Georgia,serif;--sans:Helvetica,"Helvetica Neue",Arial,sans-serif;
+  --cond:"Helvetica Now Condensed","Roboto Condensed","Arial Narrow",sans-serif;--label:Inter,Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,80px) max(5vw,16px) 64px}
+.eyebrow{display:flex;justify-content:space-between;gap:16px;font:13px/1.4 var(--label);letter-spacing:.3em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+h1{position:relative;font:400 clamp(34px,7vw,48px)/1.1 var(--serif);margin:56px 0 8px;padding-left:4px;text-wrap:balance}
+h1::before{content:"";position:absolute;z-index:-1;left:-28px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--circle)}
+h1 em{font-style:normal;color:var(--accent)}
+.tag{font:italic 20px/1.3 var(--cond);color:var(--soft);margin:0 0 40px}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:clamp(28px,6vw,48px);background:var(--muted);overflow:hidden}
+.card::after{content:"";position:absolute;right:-90px;bottom:-90px;width:240px;height:240px;border-radius:50%;border:1.5px dashed var(--line);pointer-events:none}
+.card.is-done::after{border-style:solid;border-color:var(--sage)}
+.joy{position:relative;z-index:1;font:700 clamp(24px,4.6vw,30px)/1.3 var(--serif);margin:0;text-wrap:balance;transition:opacity .3s}
+.card.is-done .joy{opacity:.55}
+.row{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.check{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--accent);color:#FFFDF8;cursor:pointer;display:grid;place-items:center;transition:transform .25s,background .25s}
+.check svg{width:28px;height:28px}
+.check:hover{transform:scale(1.05)}
+.check:focus-visible,.link:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.card.is-done .check{background:var(--ink);color:var(--surface)}
+.state{font:400 17px/1.4 var(--sans)}
+.state b{font-weight:700}
+.link{background:none;border:0;padding:10px 0;min-height:44px;font:15px var(--sans);color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
+.link[disabled]{opacity:.4;cursor:default}
+.actions{margin-top:8px}
+h2{font:400 24px/1.25 var(--serif);margin:64px 0 6px}
+.sum{margin:0 0 20px;color:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+.days li{display:grid;justify-items:center;gap:6px;font:12px/1 var(--label);color:var(--soft)}
+.dot{width:100%;max-width:34px;aspect-ratio:1;border-radius:50%;border:1.5px dotted var(--line)}
+.dot.on{background:var(--line);border:0}
+.dot.today{outline:1.5px solid var(--ink);outline-offset:2px}
+.history{list-style:none;padding:0;margin:24px 0 0}
+.history li{display:flex;gap:16px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.history time{flex:none;width:5.5em;color:var(--soft);font-size:14px;padding-top:2px}
+details{margin-top:56px;border-top:1px solid var(--ink);padding-top:16px}
+summary{cursor:pointer;font:400 20px/1.3 var(--serif);min-height:44px;display:flex;align-items:center}
+form{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+input{flex:1 1 240px;font:16px var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.add{font:16px var(--sans);padding:12px 18px;border:0;border-radius:4px;background:var(--ink);color:var(--surface);cursor:pointer;min-height:44px}
+.own{list-style:none;padding:0;margin:0}
+.own li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
+.own button{background:none;border:0;color:var(--soft);font:14px var(--sans);cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.days{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:14px}h1::before{width:84px;height:84px;left:-14px;top:-22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow"><span id="date">Dnes</span><span id="count"></span></div>
+  <h1>Jedna malá <em>radost</em></h1>
+  <p class="tag">jedna věc jen pro vás, každý den</p>
+
+  <section class="card" id="card" aria-live="polite">
+    <p class="joy" id="joy">Dej si kafe v klidu.</p>
+    <div class="row">
+      <button class="check" id="check" aria-pressed="false" aria-label="Označit jako splněné">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+      <span class="state" id="state">Až ji splníte, odškrtněte ji.</span>
+    </div>
+  </section>
+  <div class="actions"><button class="link" id="swap">Dnes se nehodí, ukažte jinou</button></div>
+
+  <h2>Posledních 14 dní</h2>
+  <p class="sum" id="sum"></p>
+  <ul class="days" id="days"></ul>
+  <ul class="history" id="history"></ul>
+
+  <details>
+    <summary>Vlastní radosti</summary>
+    <p class="note">Přidejte si věci, které vám dělají dobře. Budou se střídat s ostatními.</p>
+    <form id="form"><input id="newJoy" maxlength="140" placeholder="Třeba: Upeč si bábovku" aria-label="Nová radost"><button class="add" type="submit">Přidat</button></form>
+    <ul class="own" id="own"></ul>
+  </details>
+</main>
+<script>
+{
+const BASE=[
+"Dej si kafe v klidu. Vsedě a bez telefonu.",
+"Vyjdi na deset minut ven, jen tak, bez cíle.",
+"Pusť si jednu písničku, kterou máš ráda, a nic u ní nedělej.",
+"Napiš kamarádce, že na ni myslíš.",
+"Dej si sprchu o pět minut delší, než je potřeba.",
+"Sněz něco dobrého pomalu a u stolu.",
+"Lehni si na deset minut a zavři oči.",
+"Natři si ruce krémem a dej si na tom záležet.",
+"Dej si na stůl jednu kytku nebo větvičku.",
+"Přečti si pár stránek knihy, která není o práci.",
+"Otevři okno a pět nádechů se jen dívej ven.",
+"Dej si čaj z nejhezčího hrnku, který doma máš.",
+"Vypni na hodinu všechna upozornění v telefonu.",
+"Zapiš si tři věci, které se dnes povedly.",
+"Vyfoť něco hezkého, co dnes uvidíš.",
+"Protáhni se pět minut na zemi.",
+"Jdi spát o půl hodiny dřív.",
+"Obleč si něco, v čem se cítíš dobře, i když nikam nejdeš.",
+"Sedni si na chvíli na slunce nebo aspoň k oknu.",
+"Uvař si něco jen pro sebe, podle své chuti.",
+"Zavolej někomu, s kým ses dlouho neslyšela.",
+"Pusť si jeden díl seriálu bez výčitek.",
+"Ukliď jednu malou plochu, která tě dlouho štve. Jen jednu.",
+"Napiš si na papír, na co se tento měsíc těšíš.",
+"Dej si kousek čokolády a nic u toho nedělej.",
+"Vyber jednu věc ze seznamu, kterou dnes neuděláš, a přestaň ji řešit.",
+"Zapal si k večeři svíčku.",
+"Upiluj si nehty nebo si je nalakuj.",
+"Kresli pět minut cokoli, klidně jen čáry.",
+"Dej si na deset minut nohy nahoru.",
+"Prohlédni si fotky z výletu, na který ráda vzpomínáš.",
+"Užij si deset minut ticha, než se ostatní vzbudí.",
+"Pusť si video, u kterého se vždycky zasměješ.",
+"Napiš jednu stránku do zápisníku. Čehokoli.",
+"Zatanči si v kuchyni na jednu písničku.",
+"Zachumlej se na chvíli do deky s teplým hrnkem.",
+"Vyvětrej si hlavu krátkou procházkou kolem domu.",
+"Dej si k obědu něco, na co máš opravdu chuť.",
+"Přečti si znovu zprávu nebo vzkaz, který tě kdysi potěšil.",
+"Udělej si pět pomalých nádechů, než otevřeš počítač."
+];
+const KEY="jedna-mala-radost-v1";
+let S={picks:{},done:{},own:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const now=new Date(),today=keyOf(now);
+
+function seeded(arr){const a=arr.slice();let s=20261130;for(let i=a.length-1;i>0;i--){s=(s*1103515245+12345)%2147483648;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const pool=()=>seeded(BASE).concat(S.own);
+function pickFor(offset){const p=pool();return p[(dayNum(now)+offset)%p.length]}
+
+if(!S.picks[today]){S.picks[today]=pickFor(0);save()}
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtLong=new Intl.DateTimeFormat("cs-CZ",{weekday:"long",day:"numeric",month:"long"});
+const fmtShort=new Intl.DateTimeFormat("cs-CZ",{day:"numeric",month:"numeric"});
+const wk=new Intl.DateTimeFormat("cs-CZ",{weekday:"short"});
+$("date").textContent=fmtLong.format(now);
+
+function render(){
+  const done=!!S.done[today];
+  $("joy").textContent=S.picks[today];
+  $("card").classList.toggle("is-done",done);
+  $("check").setAttribute("aria-pressed",done);
+  $("check").setAttribute("aria-label",done?"Zrušit odškrtnutí":"Označit jako splněné");
+  $("state").innerHTML=done?"<b>Hotovo.</b> Ať vám to udělalo dobře.":"Až ji splníte, odškrtněte ji.";
+  $("swap").disabled=done;
+
+  const days=[];let n14=0;
+  for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const k=keyOf(d);const on=!!S.done[k];if(on)n14++;
+    days.push(`<li title="${esc(fmtShort.format(d))}"><span class="dot${on?" on":""}${i===0?" today":""}"></span>${esc(wk.format(d))}</li>`)}
+  $("days").innerHTML=days.join("");
+  $("sum").textContent=n14===0?"Zatím žádná odškrtnutá radost. Dnešek je dobrý začátek.":`Odškrtnuto ${n14} z 14 dní.`;
+  const total=Object.keys(S.done).length;
+  $("count").textContent=total?`celkem ${total}`:"";
+
+  const hist=Object.keys(S.done).sort().reverse().slice(0,7);
+  $("history").innerHTML=hist.map(k=>{const [y,m,d]=k.split("-").map(Number);return `<li><time datetime="${esc(k)}">${esc(fmtShort.format(new Date(y,m-1,d)))}</time><span>${esc(S.done[k])}</span></li>`}).join("");
+
+  $("own").innerHTML=S.own.length?S.own.map((t,i)=>`<li><span>${esc(t)}</span><button data-i="${i}">Odebrat</button></li>`).join(""):"";
+}
+
+$("check").addEventListener("click",()=>{
+  if(S.done[today])delete S.done[today];else S.done[today]=S.picks[today];
+  save();render();
+});
+$("swap").addEventListener("click",()=>{
+  const p=pool();let i=p.indexOf(S.picks[today]);
+  S.picks[today]=p[((i<0?dayNum(now):i)+1)%p.length];save();render();
+});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();const v=$("newJoy").value.trim();if(!v)return;
+  S.own.push(v);$("newJoy").value="";save();render();
+});
+$("own").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  S.own.splice(Number(b.dataset.i),1);save();render();
+});
+render();
+}
+</script>
+</body>
+</html>
